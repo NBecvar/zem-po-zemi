@@ -1,0 +1,349 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-uloGkYE69Wg+ccqudGL609s9ignKEg7WAI/fMvkfqlk='; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self'; manifest-src 'none'; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta name="robots" content="noindex,nofollow,noarchive">
+<title>Zem po zemi</title>
+<meta name="claude:search" content="Hravá barevná mapa světa s vybarvenými zeměmi a kreslenými medailonky pro každou zemi. Stránka se odemyká odkazem z NFC čipu; po odemčení ukáže cesty, nalétané kilometry a odkazy na fotky. Cestovní deník, mapa cest, známky z cest.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500&family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE něžný dárek, elegantní a klidný jako ručně vázané cestovní album
+   IDEA album vzpomínek: soumračné švestkové nebe nad mapou, růžový papír, zlatavé trasy z domova
+   PICTURE mapa světa přes celou šířku v soumračném moři, pastelové země s kreslenými medailonky
+   COLOUR švestková #3b2a48, růžový papír #fcf6f4, inkoust #2b1d26, růže #c2577a, zlatavá #f2c9a6; pastelové země
+   TYPE Cormorant Garamond na nadpisy a čísla, Manrope na text
+   LAYOUT tmavý pás s titulkem a řadou čísel, mapa přes něj přesahuje; pod ní mřížka zemí a kilometry ve dvou sloupcích; telefon pod sebou */
+:root{color-scheme:light;--sea:#3b2a48;--sea2:#5a3d5c;--paper:#fcf6f4;--ink:#2b1d26;--mut:#7a6670;--line:#eedfe0;--land:#f7ede8;--acc:#c2577a;--gold:#f2c9a6}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;background:var(--paper);color:var(--ink)}
+body{font:16px/1.6 Manrope,system-ui,-apple-system,sans-serif;overflow-x:clip;-webkit-font-smoothing:antialiased}
+.band{padding:clamp(24px,3.5vw,48px) max(5vw,16px)}
+.wrap{max-width:1200px;margin:0 auto}
+.top{background:radial-gradient(circle at 85% 10%,#ffffff14 0 1px,transparent 2px) 0 0/38px 38px,linear-gradient(165deg,#3b2a48,#6a4565);color:#fff;padding-bottom:150px}
+header.wrap{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:24px 48px;align-items:end}
+h1{font:600 clamp(40px,5.6vw,68px)/1 'Cormorant Garamond',Georgia,serif;letter-spacing:-.01em;margin:0;text-wrap:balance}
+.lede{margin:16px 0 0;max-width:46ch;color:#ecdbe4;font-size:17px}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border-top:1px solid #ffffff33}
+.st{padding:14px 0 0 16px;border-left:1px solid #ffffff2e}
+.st:first-child{padding-left:0;border-left:0}
+.st .num{display:block;font:600 clamp(32px,3.8vw,46px)/1.1 'Cormorant Garamond',Georgia,serif;white-space:nowrap;color:var(--gold)}
+.st span:last-child{color:#ecdbe4;font-size:14px}
+.mapbox{position:relative;margin-top:-126px}
+.tools{position:absolute;left:14px;top:14px;display:flex;z-index:2;background:#fffc;border-radius:999px;padding:3px;box-shadow:0 2px 12px #3b2a4840;backdrop-filter:blur(6px)}
+.tools button{font:600 15px Manrope,sans-serif;min-height:40px;padding:0 16px;border:0;border-radius:999px;background:transparent;color:var(--ink);cursor:pointer}
+.tools button[aria-pressed=true]{background:var(--acc);color:#fff}
+button:focus-visible,a:focus-visible,.badge:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.fig{position:relative;aspect-ratio:1000/560;max-height:700px;width:100%;border-radius:22px;overflow:hidden;background:#2e2139;box-shadow:0 30px 70px -28px #3b2a48aa,0 2px 8px #3b2a4826}
+.fig.eu{aspect-ratio:16/11}
+.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+.hint{color:var(--mut);font-size:14px;margin:14px 2px 0}
+.land{fill:var(--land);stroke:#cbb4bf;stroke-width:.4;vector-effect:non-scaling-stroke}
+.vis{cursor:pointer;stroke:#fff;stroke-width:.8}
+.vis:hover,.vis.on{stroke:#fff;stroke-width:2.2}
+.route{fill:none;stroke:var(--gold);stroke-width:1.4;stroke-dasharray:2 5;stroke-linecap:round;vector-effect:non-scaling-stroke}
+.lead{stroke:#f2c9a6cc;stroke-width:1;vector-effect:non-scaling-stroke}
+.badge{cursor:pointer}
+.badge:hover .ring{stroke:var(--gold)}
+.grat{fill:none;stroke:#ffffff12;stroke-width:1;vector-effect:non-scaling-stroke}
+.home text{font-family:Manrope,sans-serif;font-weight:700;fill:var(--ink);paint-order:stroke;stroke:#fff;stroke-width:4px}
+.fig:not(.eu) .home text{display:none}
+.sh{display:flex;justify-content:space-between;align-items:baseline;gap:12px;border-bottom:1px solid var(--line);padding-bottom:12px}
+h2{font:600 clamp(30px,3.2vw,40px)/1.05 'Cormorant Garamond',Georgia,serif;margin:0}
+.sh span{color:var(--mut);font-size:14px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:12px;margin-top:20px}
+.card{display:flex;gap:14px;align-items:center;padding:12px 16px 12px 12px;border-radius:999px;background:#fff;border:1px solid var(--line);font:inherit;color:inherit;cursor:pointer;text-align:left;transition:border-color .15s,box-shadow .15s}
+.card:hover{border-color:#e2b8c6;box-shadow:0 10px 24px -14px #c2577a80}
+.card svg{width:54px;height:54px;flex:none}
+.card b{display:block;font:600 21px/1.1 'Cormorant Garamond',Georgia,serif}
+.card small{color:var(--mut);font-size:13.5px}
+.fly{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);gap:40px;align-items:start;margin-top:24px}
+.big{font:600 clamp(56px,7.4vw,92px)/1 'Cormorant Garamond',Georgia,serif;white-space:nowrap;color:var(--acc)}
+.big small{font:500 .3em Manrope,sans-serif;color:var(--mut)}
+.cmp{font-size:17px;margin:14px 0 0}
+.rows{display:grid}
+.row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 16px;padding:12px 0;border-top:1px solid var(--line)}
+.row:last-child{border-bottom:1px solid var(--line)}
+.row b{font-weight:600}.row b span{color:var(--mut);font-weight:500;margin-left:6px}
+.row .km{font-weight:700;white-space:nowrap;text-align:right;font-variant-numeric:tabular-nums}
+.row .bar{grid-column:1/-1;height:5px;border-radius:5px;background:#f3e6e6;margin:6px 0 2px}
+.row .bar i{display:block;height:100%;background:linear-gradient(90deg,var(--gold),var(--acc));border-radius:5px}
+.row small{grid-column:1/-1;color:var(--mut);font-size:13px;letter-spacing:.02em;overflow-wrap:anywhere}
+.note{color:var(--mut);font-size:14px;margin-top:8px}
+footer{color:var(--mut);font-size:14px;border-top:1px solid var(--line);padding-top:20px}
+.sheet{position:fixed;z-index:10;right:16px;top:16px;bottom:16px;width:min(420px,calc(100% - 32px));background:#fff;border-radius:24px;overflow:auto;box-shadow:0 30px 80px -20px #3b2a4880,0 2px 8px #3b2a4826;transition:transform .25s ease}
+.sheet[hidden]{display:block;transform:translateX(calc(100% + 40px));visibility:hidden}
+.sheet .hd{background:var(--tint);padding:28px 24px 20px;text-align:center}
+.sheet .hd svg{width:150px;height:150px}
+.sheet .bd{padding:20px 24px 26px}
+.x{position:absolute;right:12px;top:12px;width:40px;height:40px;border-radius:50%;border:0;background:#ffffffd9;color:var(--ink);font-size:22px;line-height:1;cursor:pointer;z-index:1;box-shadow:0 1px 4px #0002}
+.sub{color:var(--mut);margin:4px 0 10px}
+.trip{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:14px;align-items:center;padding:13px 0;border-top:1px solid var(--line)}
+.trip .y{font-weight:700;color:var(--mut);font-variant-numeric:tabular-nums}
+.trip a{color:#fff;background:var(--acc);text-decoration:none;border-radius:999px;padding:8px 14px;font-weight:600;font-size:14px;white-space:nowrap}
+.trip a:hover{background:var(--sea)}
+.trip i{color:var(--mut);font-size:13px;font-style:normal;white-space:nowrap}
+#lock{min-height:100svh;display:grid;place-items:center;text-align:center;padding:24px;background:linear-gradient(165deg,#3b2a48,#6a4565);color:#fff}
+#lock[hidden]{display:none}
+#lock svg{width:84px;height:84px;margin-bottom:18px}
+#lock p{max-width:32ch;margin:12px auto 0;font-size:17px;color:#ecdbe4}
+@media(max-width:860px){header.wrap{grid-template-columns:1fr}.fly{grid-template-columns:1fr;gap:20px}}
+@media(max-width:600px){.top{padding-bottom:110px}.mapbox{margin-top:-96px}.tools{position:static;display:inline-flex;margin-bottom:12px}.fig.eu{aspect-ratio:1/1}.st{padding-left:12px}.sheet{left:0;right:0;top:auto;bottom:0;width:100%;max-height:82svh;border-radius:18px 18px 0 0}.sheet[hidden]{transform:translateY(100%)}.sheet .hd svg{width:120px;height:120px}.grid{grid-template-columns:1fr}}
+@media(orientation:landscape) and (max-height:520px){.top{padding-bottom:90px}.mapbox{margin-top:-70px}.fig,.fig.eu{max-height:calc(100svh - 24px)}.sheet{top:8px;bottom:8px}.sheet .hd{padding:14px 24px 10px}.sheet .hd svg{width:84px;height:84px}.sheet .bd{padding:12px 24px 18px}}
+@media(prefers-reduced-motion:reduce){.sheet,.card{transition:none}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs id="sprite"><clipPath id="mclip"><circle r="46"/></clipPath><linearGradient id="seag" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4b3a62"/><stop offset="1" stop-color="#3a2b4c"/></linearGradient></defs></svg>
+
+<div id="lock"><div>
+<svg viewBox="0 0 84 84" aria-hidden="true" fill="none" stroke="#fff" stroke-width="2.5" stroke-linecap="round"><circle cx="42" cy="42" r="38" stroke-opacity=".25"/><rect x="28" y="16" width="28" height="50" rx="6"/><path d="M38 59h8"/><path d="M63 32q6 10 0 20M69 26q10 16 0 32" stroke-opacity=".7"/></svg>
+<h1>Zem po zemi</h1><p id="lockMsg">Přilož telefon k čipu v rámečku a mapa se odemkne.</p></div></div>
+
+<div id="app" hidden>
+<div class="band top">
+ <header class="wrap">
+  <div><h1>Zem po zemi, jednou celý svět</h1><p class="lede">Kam jsme spolu dojeli. Klepni na zemi v mapě nebo v seznamu a otevřou se fotky.</p></div>
+  <div class="stats">
+   <div class="st"><span class="num" id="sZ">–</span><span>zemí</span></div>
+   <div class="st"><span class="num" id="sC">–</span><span>cest</span></div>
+   <div class="st"><span class="num" id="sK">–</span><span>nalétaných km</span></div>
+  </div>
+ </header>
+</div>
+<div class="band" style="padding-top:0">
+ <div class="wrap mapbox">
+  <div class="tools"><button id="bW" aria-pressed="true">Svět</button><button id="bE" aria-pressed="false">Evropa</button></div>
+  <div class="fig" id="fig"><svg id="map" viewBox="0 0 1000 507" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Mapa světa s navštívenými zeměmi"></svg></div>
+  <p class="hint">Zlatavé čáry vedou z domova do každé navštívené země.</p>
+ </div>
+</div>
+<div class="band" style="padding-top:12px">
+ <section class="wrap"><div class="sh"><h2>Navštívené země</h2><span id="cntZ"></span></div><div class="grid" id="grid"></div></section>
+</div>
+<div class="band">
+ <section class="wrap"><div class="sh"><h2>Nalétané kilometry</h2><span>odhad</span></div>
+  <div class="fly"><div><div class="big" id="kmBig">–</div><p class="cmp" id="kmCmp"></p><p class="note">Vzdálenost po přímce mezi letišti, tam i zpátky.</p></div><div class="rows" id="rows"></div></div>
+ </section>
+</div>
+<div class="band" style="padding-top:8px"><footer class="wrap">Dalších mnoho km na cestách nás ještě čeká.</footer></div>
+<aside class="sheet" id="sheet" hidden aria-live="polite"><button class="x" id="x" aria-label="Zavřít">×</button><div id="sc"></div></aside>
+</div>
+
+<script>
+{
+const BLOB={"v": 1, "k": 600000, "s": "s9wAfFj6Lrw92wItfLc4Rw==", "i": "f2UkgrizwAltlyCR", "c": "rpMLQ79E7eWZgi1WR9AC/huNJFqa0wYTMEPjs8q1aPckuXV9HNMu8RGiTkst9tTDqmlLHnMxurASOPq6LThEgn0MAZqQmpU3DB37g7Pc699PSFI5HC7W1eK4dazduUMPaafowkdWYMjR9no64EjdT+nFceEodvRfZUa/z/XfFsdumCu4jQUtuXeo9IhVseNETwC+og8CHeelMDZbmWtiaAW+Sw82rzjjFPN12nr7+5C9bS1mJe0a4Un965G8D3HWeGH1DFyUaBWoIYCqt8k64iPiXzQMwUGB2PGoXDV9e/Vi/IW9BQW8h/8lzMgq4VGT/sowmxk2usAA+ZTLn6E1+vAS0dPhxGBPpvRNcp9UZ0zwJ5mZjoy9yWY/NU82jnnFj4/EtJ63Y0najZukxveI5OtU4Kj6RnjtC2W8fCmMNA4eopSS76oBBxE3gOMFcUlK8ZQ6KNDRB79mIjxnxy5HiTcUQzQCm12aCTrGEkHQX1ZkgLtYshywp7KGeHkvJAifrJI/GaH1752tDyT+jquvgxUgcqjo5mr3w7jT/b03Tl0iSXNA+CUbAmDNqy7Cig6rYUHJfmL+7HXHWY6VDKZdhDKSFeg9LJgimivIYAp3HRMEfkQemGHsydlEOweJ5SoyewDaRIgx2Vu9hF0lBjKHxMJjPCvMw+vw9eSXH2gcOQuiy6BjKOcekqWs1qUqwXN8L+w11jJiFlMsTYO+DEj5cERS45a4ZAU0w/gO5gddIOL5fAKqHToyn14jda9hxBY+zsiKCbebWvtV/Lw1/vcPyYFLzRL0x6NmEhpLvdV3uCJchTvLNtkDmEl1aObJH9SJtQXvnRRmmKr0ykRxnUhu1dIoY4eXPnwcIwF+SLC98+Vv5IAG4Lmpwq9AdYMmiqit9zPC7Y5qRmYYNB91yteOZQ+VqEB8/76RSwg3OzuiNBJaQBEouDNUu3MwOejUed9a84LeB8LC1PxRhBMNlktkdIoFv0f8fkf9eKVgAzFLhgVCUA3bcJZzM3+pV3fzbads+Qp45GEs4Jfl7QOkeQjgUEDWNjmdXiuON9bRgQA4ZroBUX2PRTenzY4G5JZ7E+iadMhu6dIOHmAyuGzCPJlIoym4T7hw+utixd2IFZBxFXLnB5162vWn66SjqCfQxsrj0G5qAdzNlIBlRNSXUrZ6FJ4imufwbLCvfTdiO3jhWH0seLiA/t/yb4cryGOdmxv0Wzl+LwKEzcldEkARR6WopW+7VEhwsyObn36UR0QyyB9skcyfRmgexR8MG4f2sxDQcJV5tkdk5OD4Zyb7yAvBeHBES3LwezMf0431eNivcHUOF9vhuKcw+EOG2La/Mo0fWmeKBwtXshNLUK5H2d880GE/+t9oSHxYI0ST6O4yGBbF+E/8yrmT8Akyt6bRG6aJf+PA7WnRsaKsnuZNxG1llBu9PxMIlsqqYrhwKl3TwdQRQO4hls9yHpEpxdV1YhtXRiA0jTj9s7d0Dx+3efmeAjuqpnjVOhHkQYMTNReoj0Aab1hE9BBHuj7ImZXdcAWv0yx1SvEYcgTrbR6ZnU6Hr1f7fqpeDKFZeIqsH+ea/PuvE2XIkKpxcTW6V/YmOaGQzlpTakWdvF71Gb8aAhR2PxJKKCZiMhw2E2OhOSWSAQP8iSyi8OeNhwjuJNaVqyYAi02/mvzQkn7o84ss+mPXlxbShjDM1hy3MxKxsR/C9v1gGRIZjFRnFfhgE8Bd2Lucx4rU+LD8v5YGEqhVkA1BvvF9iDH8nXB6rSp62iFi/ZJFDALcR1K9j1wNFnEPZaX7RqqbSe1zR4gqAJKBURvsj0AQCTRWzKLZiwzcE0XzV7EvIFtPzrVwH6FYPoAM8DiddiCERvcBaeVZa/1gW0Ups9Y7Sv6PXexdYarRtJsFvUxJXMGAG/IhLLjO68nWNHiRsejYSXarAOjz2SFCKLrBdy4KodmYdh2vTiyDDzfgxF3kksL+Zwhi26nHzLhEs5Tmx4OYFV9NNwzRfEX9RmnzqXOIwfN68cRiE0ixRz290mojwqfjFT+FzSq9hgUlA5qSh18IOdLDOITg0Uap6ltRk+MDqfO1qW9k3n0z3rFQu9r5Y+gujH1gqB5Pt5m5cjHWr6pe+MpkTtNGs1maqdddHMnLOv6MWJf1DLmIE+uvchstFvzLyZXFqq8Cl1vgJL+u4zifF9TmREXXUEe6iVn6qXsSRRyv64HvC/YxZsZPT+4IBvEN3BpZP2wALqdYrQIZuO3+E7oK6aZf/2J0iqS3t05ggWi2/ULij6ucPe54RikLRg+yuqOLfTXvo1qlQzTJ9hzV31rcnC9QAs4+wuu/XWm7i6n9+drpMaSyShrKiSfZmTn0H6vPnDZA1cEzszcWvvqVHiWb+1Umh77y+xh05ZiWi1EDL84m95bwb6e5W8U3XvL8PmKEkDPs69V1MkyqpQpMIPIxoqn9wwisKDYpUuP+3jOZsQzugfdLdUUlAq0KsFCqcz0pXlwBirPviDL7n5tVgfnEuxxqehXe0y6Heu/RWf8uDmaFx+9rOiwjmvYzm5LkFmAbDYYKwpCqQNAYXqTORUK47TJ/2RKtYARqWICsluzII56FoiyI4ZudpSoLwFFxbFG7JnY3fXi9b8kL8bWRmQUTKU3ak3bYvFMmP6FeeGKfAJ+7LdlAU1DUUhWJOYRCuaUSR7zOHLptMgPR4GYzCJSQu7N83JuXvlVsdjfjZnpo9ZjAKpUVZrzJVkZA0z7LmHlAOItZpxTfuc/aIMfEIi9YZg9JrBtJju9Cw1kZJRhapZIFbW9CR3SlJC+0NbaodALxIuokDSez2Rx8trbmVdSeZiDsXdwrlMHoTce0xli1I/0HnkPaCse4kcRCB164z7GHNg4OzgPBU6g40Hv+Vn8GlUmW3Mrwbn1hv/plwAMlr/m41PvPCti+AdW1YzMS+6dvqJKfw6qkgtjyWQ6M9X/hxNbRVwz4/AAFXc4zveulJFzFO5+KNfdqCCMhPswN3HUvVxEgdeYK+4TlM3vrGkRmWnnyfKhbPfXkXYOHNxyftYVB6qmE+X2b+72SYtjxl29fUeThDO+11YFmFbEFEHcjZjxpoEA/fcEhuR/LQ01R07KNEPaiafoSDAEUetqMdmdDIcJLWM5zkJ3c5keRKjCqAebANgUwqbokUuookyOiAugvjK7pjfDbZOtyeWMmUt/l0qIlMQwLlIuGIs9dPCMGKlXUufq2hdvQjElqfNtndsT2Dm98hwwi5wxUK0GXTIaNf1Fn+fKa5312XTKVE3FbnBdUeu6oRWTwQBZao+M/UuiKggJ06u/GFFAuTUHB0yl9sY7NN/NfjovOne8oeWUfEbqMEujZSdGuQEejaWg+zX72nRuINODpisOQxnyx80cYuwqED7u2SmVLKlHBbNiufES1YcQH4uVZd4cPYDeUBpcUHsLV7BYV2ClSbucefp77Reb85+wAkv9VqFZaIg7GqZkV8q5ZeeMxbDFsMwcOQxMxwGh+EB2NkXGH5p+INkdPWX+ncc47Ia5uhlMJlYuRP7ACtv5w5IY4FsazfG3iYz/6HHc915+j3Bqyzuf5CQQ="};
+const KEYRE=/^[A-Za-z0-9]{20,64}$/;
+const ALLOW=["1drv.ms","onedrive.live.com","photos.onedrive.com"],ALLOW_SUFFIX=[".sharepoint.com"];
+const SKEY='zpz-k';
+const COL={ITA:'#86c9a8',ESP:'#f4b183',PRT:'#bcd98e',DNK:'#eaa3c9',FRA:'#a3aef2',AUT:'#e98da3',IDN:'#82d0c7',CHN:'#ec8a83',VNM:'#f5d888',QAT:'#c27c95',GRC:'#93c6ee',NOR:'#b7a1e0',MAR:'#e6a07f'};
+const POS={W:{IDN:[830,332],VNM:[720,262],CHN:[862,100],QAT:[590,252]},E:{NOR:[548,44],DNK:[502,70],FRA:[477,99],ESP:[461,119],PRT:[457,139],MAR:[469,170],ITA:[525,142],AUT:[556,89],GRC:[563,152]}};
+const VIEW={W:[0,0,1000,507],E:[438,30,152,152]};
+const CLUSTER=[452,58];
+const ink='#1d1a1f',wh='#fffaf2';
+const A={
+ITA:`<rect x="-50" y="28" width="100" height="30" fill="#2e9a63"/>
+<path d="M-38,-30 Q-22,-42 -4,-33 L-24,-6 Z" fill="#ffd45c"/><path d="M-38,-30 Q-22,-42 -4,-33" stroke="#d99a4e" stroke-width="6" fill="none" stroke-linecap="round"/>
+<circle cx="-23" cy="-26" r="4" fill="#d8433b"/><circle cx="-14" cy="-22" r="3" fill="#d8433b"/><circle cx="-24" cy="-15" r="2.6" fill="#d8433b"/><circle cx="-31" cy="-27" r="1.6" fill="#3a7d3a"/>
+<path d="M-32,20 C-36,4 -24,-6 -8,-2 L6,18 Z" fill="${wh}"/><rect x="-30" y="16" width="44" height="6" rx="3" fill="#e8434b"/>
+<path d="M-28,-6 h20 a3.5 3.5 0 0 1 0 7 h-20 a3.5 3.5 0 0 1 0 -7z" fill="#5a3a2a"/>
+<path d="M10,-14 L18,-15 L20,18 L8,18 Z" fill="${wh}"/><path d="M14,-15 L10,-27 M4,-27 h14" stroke="${ink}" stroke-width="3" stroke-linecap="round"/><circle cx="20" cy="-21" r="3.5" fill="#ffe9a8" stroke="${ink}" stroke-width="1.5"/>
+<circle cx="-22" cy="24" r="8" fill="${ink}"/><circle cx="-22" cy="24" r="3" fill="#bbb"/><circle cx="16" cy="24" r="8" fill="${ink}"/><circle cx="16" cy="24" r="3" fill="#bbb"/>
+<path d="M7,14 Q16,8 25,15" stroke="${wh}" stroke-width="4" fill="none"/>`,
+AUT:`<circle cx="-26" cy="-26" r="8" fill="#ffd9df"/>
+<path d="M-46,-4 L46,-40" stroke="${wh}" stroke-width="1.2"/><rect x="8" y="-26" width="9" height="8" rx="2" fill="${wh}"/><path d="M12.5,-26 v-5" stroke="${wh}" stroke-width="1.2"/>
+<path d="M-56,50 L-16,-18 L24,50 Z" fill="#8a2236"/><path d="M-16,-18 L-25,-3 L-19,-6 L-13,-1 L-8,-5 Z" fill="${wh}"/>
+<path d="M-6,50 L22,-30 L58,50 Z" fill="#5c1424"/><path d="M22,-30 L12,-8 L18,-11 L24,-5 L30,-11 L33,-6 Z" fill="${wh}"/>
+<path d="M-50,34 Q0,24 50,36 L50,50 L-50,50 Z" fill="${wh}"/>
+<path d="M-34,26 l9,-7 l9,7 v10 h-18z" fill="#6b3f26"/><rect x="-28" y="29" width="5" height="5" fill="#ffd45c"/>`,
+FRA:`<circle cx="-28" cy="-24" r="7" fill="#fff3d6"/>
+<path d="M-20,46 L-7,-6 L-3,-34 L0,-46 L3,-34 L7,-6 L20,46 L12,46 Q0,20 -12,46 Z" fill="#fbe9d0"/>
+<rect x="-12" y="-8" width="24" height="4" fill="#fbe9d0"/><rect x="-7" y="-34" width="14" height="3" fill="#fbe9d0"/>
+<path d="M-11,6 L11,6 M-14,22 L14,22" stroke="#6a78fb" stroke-width="2"/>
+<path d="M14,36 Q28,10 46,30 Q30,24 14,36 Z" fill="#e8a24a"/><path d="M22,26 l3,6 M30,20 l1,7 M38,22 l-1,7" stroke="#b5702a" stroke-width="2" stroke-linecap="round"/>`,
+ESP:`<circle cx="-14" cy="-20" r="16" fill="#ffe08a"/><circle cx="-14" cy="-20" r="22" fill="none" stroke="#ffe08a" stroke-width="2" stroke-dasharray="3 5"/>
+<rect x="-50" y="34" width="100" height="16" fill="#d9801a"/>
+<path d="M-40,22 h-8 M40,22 h8" stroke="${ink}" stroke-width="4" stroke-linecap="round"/>
+<ellipse cx="0" cy="24" rx="40" ry="13" fill="#2b2b2b"/><ellipse cx="0" cy="21" rx="35" ry="10" fill="#f2c230"/>
+<path d="M-20,18 q4,-6 8,0" stroke="#e0533d" stroke-width="3.4" fill="none" stroke-linecap="round"/><path d="M6,16 q4,-6 8,0" stroke="#e0533d" stroke-width="3.4" fill="none" stroke-linecap="round"/>
+<ellipse cx="-4" cy="25" rx="4" ry="2.4" fill="${ink}"/><ellipse cx="20" cy="24" rx="4" ry="2.4" fill="${ink}"/><circle cx="-24" cy="26" r="2" fill="#3a7d3a"/><circle cx="10" cy="26" r="2" fill="#3a7d3a"/>
+<path d="M24,14 l8,2 l-5,5 z" fill="#fff6a8"/>`,
+PRT:`<path d="M-50,34 H50" stroke="#567d2a" stroke-width="3"/><rect x="-50" y="36" width="100" height="14" fill="#7aa83a"/>
+<path d="M-6,-14 L2,-36 M-50,-36 H50" stroke="${ink}" stroke-width="1.6"/>
+<rect x="-36" y="-16" width="72" height="42" rx="7" fill="#ffd23f"/><rect x="-36" y="10" width="72" height="9" fill="${wh}"/><rect x="-30" y="-20" width="60" height="5" rx="2" fill="#e8b21f"/>
+<g fill="#30353d"><rect x="-30" y="-9" width="11" height="13" rx="2"/><rect x="-15" y="-9" width="11" height="13" rx="2"/><rect x="0" y="-9" width="11" height="13" rx="2"/><rect x="15" y="-9" width="11" height="13" rx="2"/></g>
+<circle cx="-20" cy="29" r="5" fill="${ink}"/><circle cx="20" cy="29" r="5" fill="${ink}"/><circle cx="33" cy="4" r="2.4" fill="#fff6c8"/>`,
+GRC:`<circle cx="26" cy="-28" r="8" fill="#fff6c8"/>
+<rect x="-50" y="22" width="100" height="28" fill="#1e6fb8"/><path d="M-40,32 h12 M-10,40 h14 M16,30 h16" stroke="#8cc8ff" stroke-width="2" stroke-linecap="round"/>
+<rect x="-40" y="-2" width="20" height="24" fill="${wh}"/><rect x="-22" y="6" width="22" height="16" fill="#f1ece4"/><rect x="2" y="-6" width="22" height="28" fill="${wh}"/><rect x="24" y="4" width="18" height="18" fill="#f1ece4"/>
+<path d="M-4,-6 a13,13 0 0 1 26,0 z" fill="#1f4fc1" transform="translate(-26,4)"/><path d="M-17,-15 v-6 M-20,-18 h6" stroke="${wh}" stroke-width="1.6"/>
+<g fill="#1f4fc1"><rect x="-34" y="10" width="5" height="7"/><rect x="8" y="2" width="5" height="9"/><rect x="29" y="10" width="5" height="6"/><rect x="-14" y="12" width="4" height="10"/></g>`,
+DNK:`<rect x="-50" y="26" width="100" height="24" fill="#2a3f7a"/><path d="M-34,26 v-30 M22,26 v-34" stroke="#6b4a2a" stroke-width="2"/>
+<path d="M-48,26 v-26 l8,-10 l8,10 v26z" fill="#ffd23f"/><path d="M-32,26 v-34 l9,-12 l9,12 v34z" fill="#e8434b"/><path d="M-14,26 v-28 l9,-10 l9,10 v28z" fill="#2ec4b6"/><path d="M4,26 v-36 l10,-12 l10,12 v36z" fill="#fff3e0"/><path d="M24,26 v-26 l8,-9 l8,9 v26z" fill="#6a78fb"/><path d="M40,26 v-22 l8,-8 l8,8 v22z" fill="#f59f2a"/>
+<g fill="${wh}" opacity=".9"><rect x="-44" y="4" width="3" height="4"/><rect x="-26" y="-2" width="3" height="4"/><rect x="-26" y="10" width="3" height="4"/><rect x="-8" y="6" width="3" height="4"/><rect x="30" y="8" width="3" height="4"/></g>
+<g fill="${ink}"><rect x="10" y="-4" width="3" height="4"/><rect x="10" y="10" width="3" height="4"/></g>
+<path d="M-42,30 h18 l-3,5 h-12z M14,30 h18 l-3,5 h-12z" fill="${wh}"/>`,
+NOR:`<rect x="-50" y="-50" width="100" height="100" fill="#2a1d55"/>
+<path d="M-50,-6 C-30,-26 -10,0 10,-20 S40,-30 50,-38" stroke="#7cf5b0" stroke-width="8" fill="none" opacity=".75"/><path d="M-50,8 C-26,-12 -6,10 16,-8 S42,-14 50,-24" stroke="#59e0c8" stroke-width="5" fill="none" opacity=".5"/>
+<g fill="#fff"><circle cx="-30" cy="-34" r="1.2"/><circle cx="-6" cy="-40" r="1"/><circle cx="18" cy="-42" r="1.3"/><circle cx="34" cy="-12" r="1"/><circle cx="-40" cy="-18" r="1"/></g>
+<path d="M-56,50 L-30,4 L-12,30 L4,8 L22,34 L36,14 L56,50 Z" fill="#14102e"/><path d="M-30,4 L-36,14 L-30,12 L-25,16Z M36,14 L32,22 L37,20 L40,23Z" fill="#d9d2ff"/>
+<rect x="-50" y="38" width="100" height="12" fill="#0d0a22"/><path d="M-12,40 q12,6 24,0 l-3,4 h-18z" fill="#c98a4b"/><path d="M0,40 v-12" stroke="#c98a4b" stroke-width="1.5"/><path d="M0,28 l8,6 h-8z" fill="#e8434b"/>`,
+MAR:`<path d="M-30,50 V-6 A30,30 0 1 1 30,-6 V50" fill="#f3dcc0"/><path d="M-21,50 V-4 A21,21 0 1 1 21,-4 V50" fill="#7a2e1c"/>
+<g fill="#2ea69a"><circle cx="-26" cy="-26" r="2.4"/><circle cx="0" cy="-37" r="2.4"/><circle cx="26" cy="-26" r="2.4"/></g>
+<path d="M0,-30 v8" stroke="#e9c46a" stroke-width="1.4"/><path d="M-5,-22 h10 l-2,12 h-6 z" fill="#e9c46a"/><path d="M-3,-10 h6 l-3,3z" fill="#e9c46a"/>
+<ellipse cx="0" cy="40" rx="26" ry="6" fill="#4a1b10"/><path d="M-22,36 Q-14,4 0,-1 Q14,4 22,36 Z" fill="#d97a3a"/><path d="M-22,36 h44" stroke="#f3dcc0" stroke-width="3"/><circle cx="0" cy="-2" r="3.5" fill="#d97a3a"/>
+<path d="M-12,24 q12,-6 24,0" stroke="#f3dcc0" stroke-width="1.6" fill="none"/>`,
+IDN:`<circle cx="0" cy="-12" r="12" fill="#ffe08a"/>
+<rect x="-50" y="34" width="100" height="16" fill="#1e8f83"/>
+<path d="M-44,40 V14 h4 V4 h4 V-6 h4 V-16 h6 V40 Z" fill="#7d4a36"/><path d="M-26,-16 h-2 v56 h2 z" fill="#4a2a1e"/>
+<path d="M8,40 V-16 h6 V-6 h4 V4 h4 V14 h4 V40 Z" fill="#7d4a36"/><path d="M8,-16 h2 v56 h-2 z" fill="#4a2a1e"/>
+<path d="M36,40 Q38,10 34,-8" stroke="#5a3a20" stroke-width="3" fill="none"/><path d="M34,-8 q-12,-4 -18,4 M34,-8 q10,-8 16,0 M34,-8 q-6,-10 -14,-10 M34,-8 q4,-12 14,-10" stroke="#156b4a" stroke-width="5" fill="none" stroke-linecap="round"/>`,
+VNM:`<path d="M-50,10 Q-44,-14 -38,-4 Q-34,-24 -26,0 L-26,12 Z M14,8 Q20,-26 28,-6 Q34,-20 40,0 L50,4 V12 Z" fill="#2f7a55"/>
+<rect x="-50" y="10" width="100" height="40" fill="#3a8fb7"/><path d="M-40,22 h14 M8,30 h18 M-18,40 h12" stroke="#b9e3f5" stroke-width="2" stroke-linecap="round"/>
+<path d="M18,18 q12,5 24,0 l-3,4 h-18z" fill="#6b3e2e"/><path d="M28,18 v-18" stroke="#6b3e2e" stroke-width="1.4"/><path d="M28,0 q10,6 10,16 h-10z" fill="#e8434b"/>
+<path d="M-38,26 L-8,-26 L22,26 Q-8,34 -38,26 Z" fill="#f4e2b0"/><path d="M-8,-26 L-26,28 M-8,-26 L-14,31 M-8,-26 L-2,31 M-8,-26 L10,29" stroke="#c9b27a" stroke-width="1.2"/><path d="M-38,26 Q-8,34 22,26" stroke="#a08850" stroke-width="2" fill="none"/>`,
+CHN:`<circle cx="-26" cy="-28" r="7" fill="#ffe08a"/>
+<rect x="-50" y="30" width="100" height="20" fill="#9c1c1c"/>
+<g fill="#7a1414"><rect x="-46" y="0" width="12" height="32"/><rect x="18" y="-8" width="10" height="40"/><rect x="30" y="4" width="16" height="28"/><path d="M-32,32 V-10 l6,-6 l6,6 V32z"/></g>
+<path d="M0,-46 V32" stroke="#fde2e2" stroke-width="2.5"/><path d="M-7,32 L0,6 L7,32" stroke="#fde2e2" stroke-width="2.5" fill="none"/>
+<circle cx="0" cy="8" r="8" fill="#ff8fc8" stroke="#fde2e2" stroke-width="2"/><circle cx="0" cy="-16" r="5.5" fill="#ff8fc8" stroke="#fde2e2" stroke-width="2"/><circle cx="0" cy="-31" r="2.6" fill="#ff8fc8"/>
+<path d="M-12,-4 h24 M-9,-24 h18" stroke="#fde2e2" stroke-width="1.6"/>
+<path d="M30,-38 v6" stroke="#ffd23f" stroke-width="1.4"/><ellipse cx="30" cy="-23" rx="8" ry="9" fill="#ffd23f"/><rect x="26" y="-33" width="8" height="3" fill="#b8860b"/><rect x="26" y="-15" width="8" height="3" fill="#b8860b"/><path d="M30,-12 v5" stroke="#b8860b" stroke-width="1.4"/>`,
+QAT:`<circle cx="20" cy="-24" r="12" fill="#ffd98a"/>
+<path d="M-50,4 Q-20,-14 6,6 Q28,-6 50,2 V50 H-50Z" fill="#e8b36a"/>
+<rect x="-50" y="22" width="100" height="28" fill="#2aa3a8"/><path d="M-38,36 h12 M10,42 h16" stroke="#bff3f0" stroke-width="2" stroke-linecap="round"/>
+<path d="M-28,22 Q0,34 28,22 L20,31 H-20 Z" fill="#7a4a2a"/>
+<path d="M-6,24 V-26 M10,24 V-10" stroke="#5a3418" stroke-width="2"/>
+<path d="M-6,-26 Q18,-4 -4,18 Z" fill="#fff6e8"/><path d="M10,-10 Q25,4 11,18 Z" fill="#fff6e8"/>`
+};
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function safeUrl(u){
+ if(typeof u!=='string'||!u||u.length>2048||/[\x00-\x20<>"'`\\]/.test(u))return null;
+ let p;try{p=new URL(u)}catch(e){return null}
+ const h=p.hostname.toLowerCase();
+ if(p.protocol!=='https:'||p.username||p.password||(p.port&&p.port!=='443'))return null;
+ return(ALLOW.includes(h)||ALLOW_SUFFIX.some(s=>h.endsWith(s)&&h.length>s.length))?p.href:null}
+const T=[[1,0],[.9986,.062],[.9954,.124],[.99,.186],[.9822,.248],[.973,.31],[.96,.372],[.9427,.434],[.9216,.4958],[.8962,.5571],[.8679,.6176],[.835,.6769],[.7986,.7346],[.7597,.7903],[.7186,.8435],[.6732,.8936],[.6213,.9394],[.5722,.9761],[.5322,1]];
+const RR=1000/(2*Math.PI*.8487),HH=2*1.3523*RR;
+const rob=(lo,la)=>{const a=Math.min(Math.abs(la),90)/5,i=Math.min(Math.floor(a),17),f=a-i;const X=T[i][0]+(T[i+1][0]-T[i][0])*f,Y=T[i][1]+(T[i+1][1]-T[i][1])*f;return[.8487*RR*X*lo*Math.PI/180+500,HH/2-Math.sign(la)*1.3523*RR*Y]};
+const HOME=rob(15.06,50.77);
+const tint=c=>`color-mix(in srgb, ${c} 22%, #fff)`;
+const medal=k=>`<svg viewBox="-50 -50 100 100" aria-hidden="true"><use href="#m-${k}" x="-50" y="-50" width="100" height="100"/></svg>`;
+const cnt=n=>n+' '+(n===1?'cesta':n<5?'cesty':'cest');
+const fmt=n=>Number(n).toLocaleString('cs-CZ');
+
+// --- klíč z odkazu: hned zmizí z adresy, vydrží jen v této záložce ---
+function takeKey(){
+ let q='';try{q=new URLSearchParams(location.search).get('k')||''}catch(e){}
+ const h=location.hash.slice(1)||q;
+ // adresu vyčistit vždy, i když klíč přišel v nečekaném tvaru (?K=, k[]=…)
+ if(location.search||location.hash){try{history.replaceState(null,'',location.pathname)}catch(e){}}
+ if(h){
+  try{KEYRE.test(h)?sessionStorage.setItem(SKEY,h):sessionStorage.removeItem(SKEY)}catch(e){}
+  return h}
+ try{return sessionStorage.getItem(SKEY)||''}catch(e){return ''}}
+const b64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
+async function unseal(k){
+ if(!KEYRE.test(k)||!BLOB||BLOB.v!==1||!(BLOB.k>=100000))throw new Error('klic');
+ const enc=new TextEncoder();
+ const base=await crypto.subtle.importKey('raw',enc.encode(k),'PBKDF2',false,['deriveKey']);
+ const key=await crypto.subtle.deriveKey({name:'PBKDF2',salt:b64(BLOB.s),iterations:BLOB.k,hash:'SHA-256'},base,{name:'AES-GCM',length:256},false,['decrypt']);
+ const pt=await crypto.subtle.decrypt({name:'AES-GCM',iv:b64(BLOB.i),additionalData:enc.encode('zem-po-zemi-v1')},key,b64(BLOB.c));
+ return JSON.parse(new TextDecoder().decode(pt))}
+// --- data po dešifrování ještě jednou zkontrolovat ---
+function clean(p){
+ const Z={};
+ for(const[k,c]of Object.entries(p&&p.zeme||{})){
+  if(!/^[A-Z]{3}$/.test(k)||!COL[k]||!c||typeof c.n!=='string'||!Array.isArray(c.t))continue;
+  const t=c.t.filter(x=>Array.isArray(x)&&Number.isInteger(x[0])&&typeof x[1]==='string').map(x=>[x[0],x[1].slice(0,120),safeUrl(x[2])]);
+  if(t.length)Z[k]={n:c.n.slice(0,60),c:COL[k],t}}
+ const L=(Array.isArray(p&&p.lety)?p.lety:[]).filter(l=>l&&Number.isFinite(l.km)&&typeof l.n==='string'&&Array.isArray(l.trasa)).map(l=>({r:Number(l.r)|0,n:l.n.slice(0,80),km:Math.max(0,Math.round(l.km)),trasa:l.trasa.filter(a=>/^[A-Z]{3}$/.test(a))}));
+ return{Z,L}}
+
+let C={},view='W',vb=VIEW.W.slice(),cent={};
+const map=$('#map');
+function scale(){const r=map.getBoundingClientRect();return Math.min(r.width/vb[2],r.height/vb[3])||1}
+function placeBadges(){const w=map.clientWidth,px=view==='W'?(w<600?34:w<900?48:60):(w<600?44:60),k=px/100/scale();
+ map.querySelectorAll('.badge').forEach(g=>{const[x,y]=g.dataset.p.split(',').map(Number);g.setAttribute('transform',`translate(${x},${y}) scale(${k})`)});
+ const fs=14/scale();map.querySelectorAll('.home text').forEach(t=>{t.setAttribute('font-size',fs);t.setAttribute('y',HOME[1]-fs*.8)});
+ map.querySelectorAll('.home circle').forEach(c=>c.setAttribute('r',4.5/scale()))}
+function setView(v,anim=true){view=v;$('#fig').classList.toggle('eu',v==='E');$('#bW').setAttribute('aria-pressed',v==='W');$('#bE').setAttribute('aria-pressed',v==='E');
+ map.querySelectorAll('[data-v]').forEach(g=>{g.style.display=g.dataset.v===v?'':'none'});
+ const from=vb.slice(),to=VIEW[v],t0=performance.now(),D=(anim&&!matchMedia('(prefers-reduced-motion: reduce)').matches)?650:0;
+ const step=n=>{const p=D?Math.min(1,(n-t0)/D):1,e=p<.5?2*p*p:1-(-2*p+2)**2/2;vb=from.map((a,i)=>a+(to[i]-a)*e);map.setAttribute('viewBox',vb.join(' '));placeBadges();if(p<1)requestAnimationFrame(step)};
+ requestAnimationFrame(step)}
+
+function drawMap(d){
+ const out=[];for(let la=-90;la<=90;la+=5)out.push(rob(180,la));for(let la=90;la>=-90;la-=5)out.push(rob(-180,la));
+ const P=p=>p.map(v=>v.toFixed(1)).join(',');
+ let g='';for(let la=-60;la<=60;la+=30)g+='M'+Array.from({length:73},(_,i)=>P(rob(-180+i*5,la))).join('L');
+ for(let lo=-150;lo<=150;lo+=30)g+='M'+Array.from({length:37},(_,i)=>P(rob(lo,-90+i*5))).join('L');
+ let s=`<path fill="url(#seag)" d="M${out.map(P).join('L')}Z"/><path class="grat" d="${g}"/>`;
+ for(const c of d.countries){if(!/^[A-Z0-9-]{2,4}$/.test(c.id)||typeof c.d!=='string'||!Array.isArray(c.c))continue;const cx=+c.c[0],cy=+c.c[1];if(!Number.isFinite(cx)||!Number.isFinite(cy))continue;cent[c.id]=[cx,cy];const v=C[c.id];
+  s+=v?`<path class="land vis" data-iso="${c.id}" d="${esc(c.d)}" style="fill:${v.c}"><title>${esc(v.n)}</title></path>`:`<path class="land" d="${esc(c.d)}"/>`}
+ for(const k of Object.keys(C)){if(!cent[k])continue;const[x,y]=cent[k],[hx,hy]=HOME,dx=x-hx,dy=y-hy,L=Math.hypot(dx,dy)||1,bend=Math.min(L*.25,60);
+  const mx=(x+hx)/2+dy/L*bend*(dx<0?1:-1),my=(y+hy)/2-Math.abs(dx/L)*bend;
+  s+=`<path class="route" d="M${hx},${hy} Q${mx},${my} ${x},${y}"/>`}
+ const eu=Object.keys(POS.E).filter(k=>C[k]);
+ for(const v of ['W','E'])for(const[k,p]of Object.entries(POS[v]))if(C[k]&&cent[k])s+=`<line class="lead" data-v="${v}" x1="${p[0]}" y1="${p[1]}" x2="${cent[k][0]}" y2="${cent[k][1]}"/>`;
+ if(eu.length)s+=`<line class="lead" data-v="W" x1="${CLUSTER[0]}" y1="${CLUSTER[1]}" x2="512" y2="92"/>`;
+ s+=`<g class="home"><circle cx="${HOME[0]}" cy="${HOME[1]}" r="2" fill="#c2577a" stroke="#fff" stroke-width="2" vector-effect="non-scaling-stroke"/><text x="${HOME[0]}" text-anchor="middle">domov</text></g>`;
+ for(const v of ['W','E'])for(const[k,p]of Object.entries(POS[v]))if(C[k])s+=`<g class="badge" tabindex="0" role="button" aria-label="${esc(C[k].n)}" data-iso="${k}" data-v="${v}" data-p="${p}"><use href="#m-${k}" x="-50" y="-50" width="100" height="100"/></g>`;
+ if(eu.length){const ring=eu.map((k,i)=>{const a0=i/eu.length*2*Math.PI-Math.PI/2,a1=(i+1)/eu.length*2*Math.PI-Math.PI/2;return`<path d="M${44*Math.cos(a0)},${44*Math.sin(a0)} A44,44 0 0 1 ${44*Math.cos(a1)},${44*Math.sin(a1)}" stroke="${C[k].c}" stroke-width="9" fill="none"/>`}).join('');
+  s+=`<g class="badge" tabindex="0" role="button" aria-label="Přiblížit Evropu" data-zoom="E" data-v="W" data-p="${CLUSTER}"><circle cx="0" cy="3" r="51" fill="#0000004d"/><circle r="50" fill="#fff"/>${ring}<circle class="ring" r="37" fill="#fff" stroke="#fff" stroke-width="2"/><text y="4" text-anchor="middle" style="font:600 34px Cormorant Garamond,serif;fill:#3b2a48">${eu.length}</text><text y="22" text-anchor="middle" style="font:600 11px Manrope,sans-serif;fill:#7a6670">Evropa</text></g>`}
+ map.innerHTML=s;setView('W',false)}
+
+function render(p){
+ const{Z,L}=clean(p);C=Z;
+ $('#sprite').insertAdjacentHTML('beforeend',Object.keys(C).map(k=>`<symbol id="m-${k}" viewBox="-50 -50 100 100"><circle cx="0" cy="3" r="49" fill="#0000004d"/><circle r="48" fill="#fff"/><g clip-path="url(#mclip)"><rect x="-50" y="-50" width="100" height="100" fill="${C[k].c}"/>${A[k]||''}</g><circle class="ring" r="46.5" fill="none" stroke="#fff" stroke-width="3"/></symbol>`).join(''));
+ const trips=Object.values(C).flatMap(c=>c.t),km=L.reduce((a,l)=>a+l.km,0);
+ $('#sZ').textContent=Object.keys(C).length;$('#cntZ').textContent=Object.keys(C).length+' zemí, '+trips.length+' cest';$('#sC').textContent=trips.length;$('#sK').textContent=fmt(km);
+ const span=k=>{const y=C[k].t.map(t=>t[0]),a=Math.min(...y),b=Math.max(...y);return a===b?a:a+'–'+b};
+ const order=Object.keys(C).sort((a,b)=>Math.min(...C[a].t.map(t=>t[0]))-Math.min(...C[b].t.map(t=>t[0]))||C[a].n.localeCompare(C[b].n,'cs'));
+  $('#grid').innerHTML=order.map((k,i)=>`<button class="card" data-iso="${k}">${medal(k)}<span><b>${esc(C[k].n)}</b><small>${esc(span(k))} · ${cnt(C[k].t.length)}</small></span></button>`).join('');
+ const mx=Math.max(1,...L.map(l=>l.km));
+ $('#kmBig').innerHTML=`${fmt(km)} <small>km</small>`;
+ $('#kmCmp').textContent=km?`To je ${(km/40075).toLocaleString('cs-CZ',{maximumFractionDigits:1})}× kolem rovníku.`:'';
+ $('#rows').innerHTML=L.slice().sort((a,b)=>b.km-a.km).map(l=>`<div class="row"><b>${esc(l.n)}<span>${l.r||''}</span></b><span class="km">${fmt(l.km)} km</span><span class="bar"><i style="width:${(l.km/mx*100).toFixed(1)}%"></i></span><small>${esc(l.trasa.join(' → '))}</small></div>`).join('');
+ return fetch('svet.json').then(r=>r.json()).then(drawMap)}
+
+const sheet=$('#sheet');let last=null;
+function openC(k){const c=C[k];if(!c)return;last=document.activeElement;
+ map.querySelectorAll('.vis').forEach(p=>p.classList.toggle('on',p.dataset.iso===k));
+ $('#sc').innerHTML=`<div class="hd" style="--tint:${tint(c.c)}">${medal(k)}</div><div class="bd"><h2>${esc(c.n)}</h2><p class="sub">${cnt(c.t.length)}</p>`+
+  c.t.slice().sort((a,b)=>a[0]-b[0]).map(t=>`<div class="trip"><span class="y">${Number(t[0])}</span><span>${esc(t[1])}</span>${t[2]?`<a href="${esc(t[2])}" target="_blank" rel="noopener noreferrer" referrerpolicy="no-referrer">Fotky</a>`:'<i>odkaz brzy</i>'}</div>`).join('')+'</div>';
+ sheet.hidden=false;$('#x').focus()}
+function closeS(){sheet.hidden=true;map.querySelectorAll('.vis.on').forEach(p=>p.classList.remove('on'));if(last&&last.focus)last.focus()}
+$('#x').addEventListener('click',closeS);
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!sheet.hidden)closeS()});
+map.addEventListener('click',e=>{const z=e.target.closest('[data-zoom]');if(z)return setView(z.dataset.zoom);const t=e.target.closest('[data-iso]');if(t)openC(t.dataset.iso)});
+map.addEventListener('keydown',e=>{if(e.key!=='Enter'&&e.key!==' ')return;const t=e.target.closest('.badge');if(!t)return;e.preventDefault();t.dataset.zoom?setView(t.dataset.zoom):openC(t.dataset.iso)});
+$('#grid').addEventListener('click',e=>{const t=e.target.closest('[data-iso]');if(t)openC(t.dataset.iso)});
+$('#bW').addEventListener('click',()=>setView('W'));$('#bE').addEventListener('click',()=>setView('E'));
+const ro=new ResizeObserver(()=>placeBadges());ro.observe(map);
+
+let busy=false;
+function lock(msg){$('#app').hidden=true;$('#lock').hidden=false;$('#lockMsg').textContent=msg}
+async function gate(){
+ // stránka vložená do cizího webu (iframe) se nikdy neodemkne a klíč si nevezme
+ let framed=true;try{framed=window.top!==window.self}catch(e){}
+ if(framed)return lock('Mapa se otevírá jen přímo z čipu.');
+ const k=takeKey();
+ if(!k)return lock('Přilož telefon k čipu v rámečku a mapa se odemkne.');
+ if(busy||!$('#app').hidden)return;busy=true;lock('Odemykám…');
+ let p;
+ try{if(!window.crypto||!crypto.subtle)throw new Error('nocrypto');p=await unseal(k)}
+ catch(e){try{sessionStorage.removeItem(SKEY)}catch(_){}busy=false;
+  return lock(e&&e.message==='nocrypto'?'Tenhle prohlížeč mapu neumí otevřít. Otevři odkaz v Safari nebo Chrome.':'Tenhle odkaz mapu neodemkne. Zkus znovu přiložit telefon k čipu. (kód '+String(k.length)+'/'+String(e&&e.name||'chyba').replace(/[^A-Za-z]/g,'').slice(0,20)+')')}
+ $('#lock').hidden=true;$('#app').hidden=false;
+ try{await render(p)}catch(e){console.error(e)}
+ finally{busy=false}}
+window.addEventListener('hashchange',gate);gate();
+}
+</script>
+</body>
+</html>
