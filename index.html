@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="referrer" content="no-referrer">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-W1ddW5pLMccvxoyMquQK0KG2iob6u2rVq+IsY4RiKfY='; style-src 'unsafe-inline'; font-src 'self'; img-src 'self' data:; connect-src 'self'; manifest-src 'none'; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-Fsggk8BsmB+oWQbJaOiX/NNypp6MfecBjBOJbLR8tfU='; style-src 'unsafe-inline'; font-src 'self'; img-src 'self' data:; connect-src 'self'; manifest-src 'none'; base-uri 'none'; form-action 'none'; object-src 'none'">
 <meta name="robots" content="noindex,nofollow,noarchive">
 <title>Zem po zemi</title>
 <meta name="claude:search" content="Hravá barevná mapa světa s vybarvenými zeměmi a kreslenými medailonky pro každou zemi. Stránka se odemyká odkazem z NFC čipu; po odemčení ukáže cesty, nalétané kilometry a odkazy na fotky. Cestovní deník, mapa cest, známky z cest.">
@@ -95,6 +95,27 @@ footer{color:var(--mut);font-size:14px;border-top:1px solid var(--line);padding-
 #lock[hidden]{display:none}
 #lock svg{width:84px;height:84px;margin-bottom:18px}
 #lock p{max-width:32ch;margin:12px auto 0;font-size:17px;color:#ecdbe4}
+.btn{font:600 15px Manrope,sans-serif;min-height:44px;padding:8px 20px;border:1px solid var(--acc);border-radius:999px;background:var(--acc);color:#fff;cursor:pointer}
+.btn.lt{background:#fff;border-color:var(--line);color:var(--ink)}
+.btn.lt:hover{border-color:#e2b8c6}
+#mam{margin-top:28px}
+#mam summary{display:inline-block;list-style:none;cursor:pointer;color:var(--gold);font-weight:600;padding:8px 12px;border-radius:8px}
+#mam summary::-webkit-details-marker{display:none}
+#mam summary:focus-visible,#mam .btn:focus-visible,#mam input:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+#mam form{display:grid;gap:12px;width:min(340px,calc(100vw - 48px));margin:12px auto 0;text-align:left}
+#kodI{width:100%;min-height:46px;margin-top:6px;padding:8px 14px;border:1px solid #ffffff66;border-radius:12px;background:#fff;color:var(--ink);font:16px ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+#mam .chk{display:flex;gap:10px;align-items:flex-start;cursor:pointer}
+#mam .chk input{flex:none;width:20px;height:20px;margin:3px 0 0;accent-color:var(--acc)}
+#mam .chk small{display:block;color:#ecdbe4;font-size:14px}
+.pc{margin-bottom:20px}
+.sheet .bd.pcs h2{padding-right:44px}
+.pcs section{padding:16px 0;border-top:1px solid var(--line)}
+.pcs section p{margin:0 0 12px}
+.pcs section p:last-child{margin:12px 0 0}
+.adr,.kod{overflow-wrap:anywhere;user-select:all;-webkit-user-select:all;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+.kod{font-size:22px;line-height:1.7;font-variant-numeric:slashed-zero;padding:10px 14px;border-radius:12px;background:var(--paper)}
+.kod span{white-space:nowrap}
+#kodBox:not(:empty){margin-top:16px}
 @media(max-width:860px){header.wrap{grid-template-columns:1fr}.fly{grid-template-columns:1fr;gap:20px}}
 @media(max-width:600px){.top{padding-bottom:110px}.mapbox{margin-top:-96px}.tools{position:static;display:inline-flex;margin-bottom:12px}.fig.eu{aspect-ratio:1/1}.st{padding-left:12px}.sheet{left:0;right:0;top:auto;bottom:0;width:100%;max-height:82svh;border-radius:18px 18px 0 0}.sheet[hidden]{transform:translateY(100%)}.sheet .hd svg{width:120px;height:120px}.grid{grid-template-columns:1fr}}
 @media(orientation:landscape) and (max-height:520px){.top{padding-bottom:90px}.mapbox{margin-top:-70px}.fig,.fig.eu{max-height:calc(100svh - 24px)}.sheet{top:8px;bottom:8px}.sheet .hd{padding:14px 24px 10px}.sheet .hd svg{width:84px;height:84px}.sheet .bd{padding:12px 24px 18px}}
@@ -106,7 +127,11 @@ footer{color:var(--mut);font-size:14px;border-top:1px solid var(--line);padding-
 
 <div id="lock"><div>
 <svg viewBox="0 0 84 84" aria-hidden="true" fill="none" stroke="#fff" stroke-width="2.5" stroke-linecap="round"><circle cx="42" cy="42" r="38" stroke-opacity=".25"/><rect x="28" y="16" width="28" height="50" rx="6"/><path d="M38 59h8"/><path d="M63 32q6 10 0 20M69 26q10 16 0 32" stroke-opacity=".7"/></svg>
-<h1>Zem po zemi</h1><p id="lockMsg">Přilož telefon k čipu v rámečku a mapa se odemkne.</p></div></div>
+<h1>Zem po zemi</h1><p id="lockMsg" role="status">Přilož telefon k čipu v rámečku a mapa se odemkne.</p>
+<details id="mam" hidden><summary>Mám kód</summary>
+<form id="kodF" autocomplete="off"><label for="kodI">Kód nebo celý odkaz<input id="kodI" type="text" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" aria-describedby="lockMsg"></label>
+<label class="chk"><input id="kodP" type="checkbox"><span>Pamatovat na tomto počítači<small>Zaškrtni jen na vlastním počítači.</small></span></label>
+<button class="btn">Odemknout</button></form></details></div></div>
 
 <div id="app" hidden>
 <div class="band top">
@@ -134,13 +159,13 @@ footer{color:var(--mut);font-size:14px;border-top:1px solid var(--line);padding-
   <div class="fly"><div><div class="big" id="kmBig">–</div><p class="cmp" id="kmCmp"></p><p class="note">Vzdálenost po přímce mezi letišti, tam i zpátky.</p></div><div class="rows" id="rows"></div></div>
  </section>
 </div>
-<div class="band" style="padding-top:8px"><footer class="wrap">Dalších mnoho km na cestách nás ještě čeká.</footer></div>
+<div class="band" style="padding-top:8px"><div class="wrap pc"><button class="btn lt" id="pcB">Otevřít na počítači</button></div><footer class="wrap">Dalších mnoho km na cestách nás ještě čeká.</footer></div>
 <aside class="sheet" id="sheet" hidden aria-live="polite"><button class="x" id="x" aria-label="Zavřít">×</button><div id="sc"></div></aside>
 </div>
 
 <script>
 {
-const BLOB={"v": 1, "k": 600000, "s": "aPJoCQnQd9Q7ZQVSGdegGg==", "i": "IMI2B5HsCcdvSUf1", "c": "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"};
+const BLOB={"v": 1, "k": 600000, "s": "0gQeC08yG2QnUawuzok6Mw==", "i": "SZjADJUzSm68ohJL", "c": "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"};
 const KEYRE=/^[A-Za-z0-9]{20,64}$/;
 const ALLOW=["1drv.ms","onedrive.live.com","photos.onedrive.com"],ALLOW_SUFFIX=[".sharepoint.com"];
 const SKEY='zpz-k';
@@ -251,8 +276,15 @@ function takeKey(){
   try{KEYRE.test(h)?sessionStorage.setItem(SKEY,h):sessionStorage.removeItem(SKEY)}catch(e){}
   return h}
  try{return sessionStorage.getItem(SKEY)||''}catch(e){return ''}}
+// klíč zapamatovaný na vlastním počítači (jen když si o to člověk řekl u políčka s kódem)
+function recall(){try{return localStorage.getItem(SKEY)||''}catch(e){return ''}}
+// opsaný kód (pomlčky a mezery nevadí) nebo celý vložený odkaz; za # má přednost před ?k= jako v takeKey
+function codeFrom(s){
+ const m=/#([A-Za-z0-9-]+)/.exec(s)||/[?&]k=([A-Za-z0-9-]+)/.exec(s);
+ return(m?m[1]:s).replace(/[\s\u00ad\u200b-\u200d\u2060\u2010-\u2015\u2212-]/g,'')}
 const b64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
 async function unseal(k){
+ if(!window.crypto||!crypto.subtle)throw new Error('nocrypto');
  if(!KEYRE.test(k)||!BLOB||BLOB.v!==1||!(BLOB.k>=100000))throw new Error('klic');
  const enc=new TextEncoder();
  const base=await crypto.subtle.importKey('raw',enc.encode(k),'PBKDF2',false,['deriveKey']);
@@ -322,7 +354,33 @@ function openC(k){const c=C[k];if(!c)return;last=document.activeElement;
  $('#sc').innerHTML=`<div class="hd" style="--tint:${tint(c.c)}">${medal(k)}</div><div class="bd"><h2>${esc(c.n)}</h2><p class="sub">${cnt(c.t.length)}</p>`+
   c.t.slice().sort((a,b)=>a[0]-b[0]).map(t=>`<div class="trip"><span class="y">${Number(t[0])}</span><span>${esc(t[1])}</span>${t[2]?`<a href="${esc(t[2])}" target="_blank" rel="noopener noreferrer" referrerpolicy="no-referrer">Fotky</a>`:'<i>odkaz brzy</i>'}</div>`).join('')+'</div>';
  sheet.hidden=false;$('#x').focus()}
-function closeS(){sheet.hidden=true;map.querySelectorAll('.vis.on').forEach(p=>p.classList.remove('on'));if(last&&last.focus)last.focus()}
+function closeS(){sheet.hidden=true;const kb=$('#kodBox');if(kb)kb.textContent='';map.querySelectorAll('.vis.on').forEach(p=>p.classList.remove('on'));if(last&&last.focus)last.focus()}
+// --- otevření na počítači: klíč je v paměti stránky, do DOM jde až po klepnutí na „Ukázat kód“ ---
+let klic='';
+function openPC(){last=document.activeElement;
+ $('#sc').innerHTML=`<div class="bd pcs"><h2>Otevřít na počítači</h2><p class="sub">Kdo má odkaz nebo kód, otevře celou mapu. Neposílej je nikomu cizímu.</p>
+ <section><p>Pošli si odkaz a otevři ho na počítači.</p><button class="btn" id="pcS">Poslat odkaz</button><p id="pcMsg" role="status" hidden></p></section>
+ <section><p>Nebo si kód opiš ručně.</p><button class="btn lt" id="pcK">Ukázat kód</button><div id="kodBox"></div></section>
+ <section><p>Smaže klíč z tohohle zařízení a mapu zamkne. Znovu ji otevřeš čipem, odkazem nebo kódem.</p><button class="btn lt" id="pcZ">Zapomenout na tomhle zařízení</button></section></div>`;
+ $('#pcS').addEventListener('click',sendLink);$('#pcK').addEventListener('click',showCode);$('#pcZ').addEventListener('click',forget);
+ sheet.hidden=false;$('#x').focus()}
+async function sendLink(){
+ const url=location.origin+location.pathname+'#'+klic,out=$('#pcMsg'),say=t=>{out.textContent=t;out.hidden=false};
+ if(navigator.share){
+  try{await navigator.share({title:'Zem po zemi',url});return}
+  catch(e){if(e&&e.name==='AbortError')return}} // zrušené sdílení není chyba, jinak zkusit schránku
+ try{await navigator.clipboard.writeText(url);say('Odkaz je zkopírovaný. Vlož ho třeba do zprávy sobě.')}
+ catch(e){say('Odkaz se nepovedlo poslat ani zkopírovat. Použij Ukázat kód.')}}
+function showCode(){
+ const add=(tag,cls,txt)=>{const el=document.createElement(tag);el.className=cls;el.textContent=txt;return el};
+ const kod=add('p','kod',''),g=klic.match(/.{1,4}/g);
+ g.forEach((x,i)=>kod.append(add('span','',x+(i<g.length-1?'-':'')),document.createElement('wbr')));
+ $('#kodBox').replaceChildren(add('p','','Na počítači otevři tuhle adresu a klepni na Mám kód:'),add('p','adr',location.host+location.pathname),kod,add('p','sub','Záleží na velkých a malých písmenech.'))}
+function forget(){
+ try{sessionStorage.removeItem(SKEY)}catch(e){}
+ try{localStorage.removeItem(SKEY)}catch(e){}
+ location.reload()}
+$('#pcB').addEventListener('click',openPC);
 $('#x').addEventListener('click',closeS);
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!sheet.hidden)closeS()});
 map.addEventListener('click',e=>{const z=e.target.closest('[data-zoom]');if(z)return setView(z.dataset.zoom);const t=e.target.closest('[data-iso]');if(t)openC(t.dataset.iso)});
@@ -331,22 +389,46 @@ $('#grid').addEventListener('click',e=>{const t=e.target.closest('[data-iso]');i
 $('#bW').addEventListener('click',()=>setView('W'));$('#bE').addEventListener('click',()=>setView('E'));
 const ro=new ResizeObserver(()=>placeBadges());ro.observe(map);
 
-let busy=false;
-function lock(msg){$('#app').hidden=true;$('#lock').hidden=false;$('#lockMsg').textContent=msg}
+let busy=false,vRamu=true;
+const NOCRYPTO='Tenhle prohlížeč mapu neumí otevřít. Otevři odkaz v Safari nebo Chrome.';
+const isNoCrypto=e=>!!e&&e.message==='nocrypto';
+function lock(msg,kod=false){$('#app').hidden=true;$('#lock').hidden=false;$('#lockMsg').textContent=msg;$('#mam').hidden=!kod}
+async function show(p,k){
+ klic=k;$('#lock').hidden=true;$('#app').hidden=false;
+ try{await render(p)}catch(e){console.error(e)}
+ finally{busy=false}}
 async function gate(){
  // stránka vložená do cizího webu (iframe) se nikdy neodemkne a klíč si nevezme
  let framed=true;try{framed=window.top!==window.self}catch(e){}
+ vRamu=framed;
  if(framed)return lock('Mapa se otevírá jen přímo z čipu.');
- const k=takeKey();
- if(!k)return lock('Přilož telefon k čipu v rámečku a mapa se odemkne.');
+ const k=takeKey(),saved=k?'':recall();
+ if(!k&&!saved)return lock('Přilož telefon k čipu v rámečku a mapa se odemkne.',true);
  if(busy||!$('#app').hidden)return;busy=true;lock('Odemykám…');
  let p;
- try{if(!window.crypto||!crypto.subtle)throw new Error('nocrypto');p=await unseal(k)}
+ try{p=await unseal(k||saved)}
  catch(e){try{sessionStorage.removeItem(SKEY)}catch(_){}busy=false;
-  return lock(e&&e.message==='nocrypto'?'Tenhle prohlížeč mapu neumí otevřít. Otevři odkaz v Safari nebo Chrome.':'Tenhle odkaz mapu neodemkne. Zkus znovu přiložit telefon k čipu. (kód '+String(k.length)+'/'+String(e&&e.name||'chyba').replace(/[^A-Za-z]/g,'').slice(0,20)+')')}
- $('#lock').hidden=true;$('#app').hidden=false;
- try{await render(p)}catch(e){console.error(e)}
- finally{busy=false}}
+  if(isNoCrypto(e))return lock(NOCRYPTO);
+  // zapamatovaný klíč smazat, jen když selhal on sám; špatný odkaz ho smazat nesmí
+  if(saved){try{localStorage.removeItem(SKEY)}catch(_){}
+   return lock('Zapamatovaný kód už mapu neodemkne. Přilož telefon k čipu nebo zadej nový kód.',true)}
+  return lock('Tenhle odkaz mapu neodemkne. Zkus znovu přiložit telefon k čipu. (kód '+String(k.length)+'/'+String(e&&e.name||'chyba').replace(/[^A-Za-z]/g,'').slice(0,20)+')',true)}
+ await show(p,k||saved)}
+$('#kodF').addEventListener('submit',async ev=>{
+ ev.preventDefault(); // nic se neodesílá, kód nesmí do adresy
+ if(vRamu||busy||!$('#app').hidden)return;
+ const inp=$('#kodI'),k=codeFrom(inp.value);
+ busy=true;$('#lockMsg').textContent='Odemykám…';
+ let p;
+ try{p=await unseal(k)}
+ catch(e){busy=false;
+  lock(isNoCrypto(e)?NOCRYPTO:'Tenhle kód mapu neodemkne. Zkontroluj velká a malá písmena a zkus to znovu.',true);
+  inp.focus();inp.select();return}
+ // ukládat až teď, když je jisté, že klíč funguje
+ try{sessionStorage.setItem(SKEY,k)}catch(e){}
+ if($('#kodP').checked){try{localStorage.setItem(SKEY,k)}catch(e){}}
+ $('#kodF').reset();
+ await show(p,k)});
 window.addEventListener('hashchange',gate);gate();
 }
 </script>
